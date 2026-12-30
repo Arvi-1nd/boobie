@@ -43,6 +43,40 @@ function App() {
     return () => clearTimeout(timer);
   }, [loading, pendingResult, scanIndex]);
 
+  const handleQuizComplete = async (answers) => {
+    try {
+      setLoading(true);
+      setScanIndex(0);
+
+      if (!API_URL) {
+        throw new Error("VITE_API_URL is not configured");
+      }
+
+      const response = await fetch(`${API_URL}/api/quiz-results`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ answers }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || `Server error: ${response.status}`);
+      }
+
+      setPendingResult(data);
+    } catch (error) {
+      console.error("API Error:", error);
+
+      setLoading(false);
+      setPendingResult(null);
+
+      alert(`Something went wrong: ${error.message}`);
+    }
+  };
+
   const handleWhatsAppShare = () => {
     const shareText = `
 💀 BESTIE.EXE - FRIENDSHIP DIAGNOSIS
