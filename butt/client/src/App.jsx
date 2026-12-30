@@ -1,122 +1,205 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState, useEffect } from "react";
+import "./App.css";
+import Quiz from "./components/Quiz";
+
+const scanMessages = [
+  "Initialising friendship scanner...",
+  "Checking attitude........ DONE",
+  "Measuring drama levels........ DONE",
+  "Testing loyalty........ DONE",
+  "Scanning patience........ DONE",
+  "Detecting nonsense........ DONE",
+  "WARNING: CRITICAL DRAMA DETECTED 💀",
+  "Generating final friendship report...",
+];
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [started, setStarted] = useState(false);
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const [pendingResult, setPendingResult] = useState(null);
+  const [scanIndex, setScanIndex] = useState(0);
+
+  // Move through the scanning messages
+  useEffect(() => {
+    if (!loading || !pendingResult) return;
+
+    if (scanIndex >= scanMessages.length - 1) {
+      const timer = setTimeout(() => {
+        setResult(pendingResult);
+        setPendingResult(null);
+        setLoading(false);
+      }, 700);
+
+      return () => clearTimeout(timer);
+    }
+
+    const timer = setTimeout(() => {
+      setScanIndex((previous) => previous + 1);
+    }, 600);
+
+    return () => clearTimeout(timer);
+  }, [loading, pendingResult, scanIndex]);
+
+  const handleQuizComplete = async (answers) => {
+    try {
+      setLoading(true);
+      setScanIndex(0);
+
+      const response = await fetch("http://localhost:5000/api/quiz-results", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ answers }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to submit quiz");
+      }
+
+      const data = await response.json();
+
+      // Hold the result until the scanner finishes
+      setPendingResult(data);
+    } catch (error) {
+      console.error("API Error:", error);
+      setLoading(false);
+      alert("Something went wrong. Try again!");
+    }
+  };
+
+  const handleWhatsAppShare = () => {
+    const shareText = `
+💀 BESTIE.EXE - FRIENDSHIP DIAGNOSIS
+
+${result.title}
+
+${result.level || "Friendship analysis complete"}
+
+${result.message}
+
+Friendship score: ${result.score ?? "N/A"}
+Questions answered: ${result.totalAnswers}
+
+${result.status}
+
+Think you can survive this investigation? 😭
+  `;
+
+    const whatsappURL = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+
+    window.open(whatsappURL, "_blank", "noopener,noreferrer");
+  };
+
+  const handleRestart = () => {
+    setResult(null);
+    setPendingResult(null);
+    setStarted(false);
+    setLoading(false);
+    setScanIndex(0);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <nav className="navbar">
+        <h2>Bestie.exe 💀</h2>
+        <span>Friendship Security System</span>
+      </nav>
 
-      <div className="ticks"></div>
+      <main className="hero">
+        {!started && !result && (
+          <div className="verification">
+            <h1>Hey Bestie 😭</h1>
+            <p>Ready for interrogation?</p>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            <button onClick={() => setStarted(true)}>
+              Start investigation 💀
+            </button>
+          </div>
+        )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {started &&
+          !result &&
+          (loading ? (
+            <div className="verification scanner">
+              <div className="scanner-icon">🔍</div>
+
+              <h2>AI FRIENDSHIP SCANNER</h2>
+
+              <div className="progress-track">
+                <div
+                  className="progress-fill"
+                  style={{
+                    width: `${((scanIndex + 1) / scanMessages.length) * 100}%`,
+                  }}
+                />
+              </div>
+
+              <h3>
+                {Math.round(((scanIndex + 1) / scanMessages.length) * 100)}%
+              </h3>
+
+              <p className="scan-message">
+                {pendingResult
+                  ? scanMessages[scanIndex]
+                  : "Connecting to friendship database..."}
+              </p>
+
+              <p className="warning">
+                ⚠ Your friendship is under investigation.
+              </p>
+            </div>
+          ) : (
+            <Quiz onComplete={handleQuizComplete} />
+          ))}
+
+        {result && (
+          <div className="verification result-card">
+            <div className="result-icon">💀</div>
+
+            <span className="result-label">INVESTIGATION COMPLETE</span>
+
+            <h1>{result.title}</h1>
+
+            <div className="result-level">
+              {result.level || "FRIENDSHIP ANALYSED"}
+            </div>
+
+            <div className="result-score">
+              <span>FRIENDSHIP MENACE SCORE</span>
+              <strong>{result.score ?? "—"}</strong>
+              <small>Based on five extremely serious questions 😂</small>
+            </div>
+
+            <div className="result-message">
+              <span>THE OFFICIAL VERDICT</span>
+              <h2>{result.message}</h2>
+            </div>
+
+            <p className="result-answers">
+              Questions answered: {result.totalAnswers}
+            </p>
+
+            <div className="result-status">❤️ {result.status}</div>
+
+            <button className="whatsapp-button" onClick={handleWhatsAppShare}>
+              <span>↗</span> Expose this bestie on WhatsApp
+            </button>
+
+            <button className="restart-button" onClick={handleRestart}>
+              Investigate again 🔄
+            </button>
+
+            <p className="result-footer">
+              BESTIE.EXE · CASE CLOSED... FOR NOW.
+            </p>
+          </div>
+        )}
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
