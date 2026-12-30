@@ -14,6 +14,7 @@ const scanMessages = [
 ];
 
 function App() {
+  const API_URL = import.meta.env.VITE_API_URL;
   const [started, setStarted] = useState(false);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -41,34 +42,6 @@ function App() {
 
     return () => clearTimeout(timer);
   }, [loading, pendingResult, scanIndex]);
-
-  const handleQuizComplete = async (answers) => {
-    try {
-      setLoading(true);
-      setScanIndex(0);
-
-      const response = await fetch("http://localhost:5000/api/quiz-results", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ answers }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to submit quiz");
-      }
-
-      const data = await response.json();
-
-      // Hold the result until the scanner finishes
-      setPendingResult(data);
-    } catch (error) {
-      console.error("API Error:", error);
-      setLoading(false);
-      alert("Something went wrong. Try again!");
-    }
-  };
 
   const handleWhatsAppShare = () => {
     const shareText = `
